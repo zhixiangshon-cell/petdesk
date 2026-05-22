@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桌猫 PetDesk - 你的桌面宠物伴侣</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E55A2B;
+            --bg: #FAFAFA;
+            --text: #1A1A2E;
+            --text-secondary: #666;
+            --card-bg: #FFFFFF;
+            --border: #E8E8E8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .nav-logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            background: var(--primary) !important;
+            color: #fff !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .nav-cta:hover {
+            background: var(--primary-dark) !important;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 120px 24px 0;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: #FFF3ED;
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: #ccc;
+            transform: translateY(-1px);
+        }
+
+        /* Preview */
+        .preview {
+            max-width: 900px;
+            margin: 0 auto 60px;
+            padding: 0 24px;
+        }
+
+        .preview-window {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        }
+
+        .preview-titlebar {
+            background: #F5F5F5;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #FF5F57; }
+        .dot-yellow { background: #FFBD2E; }
+        .dot-green { background: #28CA41; }
+
+        .preview-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 420px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-cat-canvas {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 180px;
+            width: auto;
+            image-rendering: auto;
+            z-index: 10;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            width: 60px;
+            height: 60px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Debug controls */
+        .debug-controls {
+            background: rgba(0,0,0,0.85);
+            padding: 20px 24px;
+            border-radius: 0 0 16px 16px;
+            display: none;
+        }
+
+        .debug-controls.show {
+            display: block;
+        }
+
+        .debug-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .debug-row label {
+            color: #fff;
+            font-size: 13px;
+            min-width: 60px;
+        }
+
+        .debug-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+        }
+
+        .debug-row .val {
+            color: #aaa;
+            font-size: 12px;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .debug-toggle {
+            display: none; /* 隐藏调节按钮，需要时改为 display: block */
+        }
+
+        .preview-dock {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 16px 16px 0 0;
+            padding: 8px 24px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .dock-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Features */
+        .features {
+            max-width: 900px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .section-desc {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 48px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: #ddd;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Pricing */
+        .pricing {
+            max-width: 900px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .price-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 28px;
+            text-align: center;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .price-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(255, 107, 53, 0.15);
+        }
+
+        .price-card.popular {
+            border-color: var(--primary);
+        }
+
+        .price-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #fff;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .price-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .price-amount {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0 4px;
+        }
+
+        .price-amount span {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .price-desc {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .price-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .price-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #F0F0F0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-features li:last-child {
+            border-bottom: none;
+        }
+
+        .price-buy-btn {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .price-card.popular .price-buy-btn {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .price-card.popular .price-buy-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .price-card:not(.popular) .price-buy-btn {
+            background: #F0F0F0;
+            color: #333;
+        }
+
+        .price-card:not(.popular) .price-buy-btn:hover {
+            background: #E0E0E0;
+        }
+
+        .check {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Download */
+        .download {
+            max-width: 600px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .download-card {
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            border-radius: 20px;
+            padding: 48px 40px;
+            color: #fff;
+        }
+
+        .download-card h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .download-card p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 32px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            color: #1A1A2E;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2);
+        }
+
+        .system-req {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            margin-top: 16px;
+        }
+
+        /* Purchase */
+        .purchase {
+            max-width: 700px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+        }
+
+        .purchase-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 48px;
+        }
+
+        .purchase-steps {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 36px;
+        }
+
+        .purchase-step {
+            text-align: center;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .purchase-step p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .purchase-qrs {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            align-items: stretch;
+        }
+
+        .qr-item {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .qr-item img {
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            height: 245px;
+            object-fit: cover;
+        }
+
+        .qr-item p {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .app-preview {
+            width: 180px;
+            height: 245px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-preview-header {
+            background: #f5f5f5;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .app-preview-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .app-preview-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .app-preview-title {
+            font-size: 11px;
+            color: #999;
+            margin-left: 4px;
+        }
+
+        .app-preview-body {
+            padding: 12px 10px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .app-preview-icon {
+            font-size: 28px;
+            margin-bottom: 2px;
+        }
+
+        .app-preview-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .app-preview-desc {
+            font-size: 9px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .app-preview-code {
+            text-align: left;
+        }
+
+        .app-preview-label {
+            font-size: 10px;
+            color: #666;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .app-preview-input {
+            width: 100%;
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 10px;
+            color: #999;
+            background: #fafafa;
+            box-sizing: border-box;
+            margin-bottom: 5px;
+        }
+
+        .app-preview-btn {
+            width: 100%;
+            padding: 5px 0;
+            background: #ccc;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        /* FAQ */
+        .faq {
+            max-width: 700px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+        }
+
+        .faq-q {
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-q::after {
+            content: "+";
+            font-size: 20px;
+            color: var(--text-secondary);
+            transition: transform 0.2s;
+        }
+
+        .faq-item.open .faq-q::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-a {
+            display: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding-top: 12px;
+            line-height: 1.7;
+        }
+
+        .faq-item.open .faq-a {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 32px 24px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Edit mode */
+        .edit-bar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+            background: #1A1A2E;
+            color: #fff;
+            padding: 10px 24px;
+            display: none;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+        }
+
+        .edit-bar.show {
+            display: flex;
+        }
+
+        .edit-bar button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 16px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .edit-bar button.secondary {
+            background: rgba(255,255,255,0.15);
+        }
+
+        body.edit-mode [contenteditable="true"] {
+            outline: 2px dashed var(--primary);
+            outline-offset: 4px;
+            border-radius: 4px;
+            min-height: 1em;
+        }
+
+        body.edit-mode [contenteditable="true"]:focus {
+            outline: 2px solid var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links a:not(.nav-cta) {
+                display: none;
+            }
+
+            .preview-content {
+                height: 280px;
+            }
+
+            .preview-cat-canvas {
+                height: 120px;
+            }
+
+            .debug-toggle {
+                top: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Edit Bar -->
+<div class="edit-bar" id="editBar">
+    <span>编辑模式</span>
+    <button onclick="toggleEdit()">退出编辑</button>
+    <button onclick="saveEdit()" class="secondary">导出 HTML</button>
+</div>
+
+<!-- Nav -->
+<nav>
+    <a href="#" class="nav-logo"><span>Pet</span>Desk</a>
+    <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#pricing">价格</a>
+        <a href="#faq">常见问题</a>
+        <a href="http://101.42.2.33/petdesk.dmg" class="nav-cta">免费下载</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <h1>让你的宠物陪你一起工作</h1>
+    <p>PetDesk 是一款办公宠物桌搭软件<br>可以把自己的宠物放在 Mac 桌面上陪伴你工作的每一刻</p>
+</section>
+
+<!-- Preview -->
+<section class="preview">
+    <div class="preview-window">
+        <div class="preview-titlebar">
+            <div class="dot dot-red"></div>
+            <div class="dot dot-yellow"></div>
+            <div class="dot dot-green"></div>
+        </div>
+        <div class="preview-content">
+            <button class="debug-toggle" onclick="document.querySelector('.debug-controls').classList.toggle('show')">调节</button>
+            <img id="catVideo" class="preview-cat-canvas" src="videos/perry_sleep.webp" alt="PetDesk">
+            <div class="preview-dock">
+                <div class="dock-icon"></div>
+                <div class="dock-icon"></div>
+                <div class="dock-icon"></div>
+                <div class="dock-icon"></div>
+                <div class="dock-icon"></div>
+            </div>
+        </div>
+    </div>
+    <div class="debug-controls" id="debugControls">
+        <div class="debug-row">
+            <label>睡觉 Y</label>
+            <input type="range" id="sleepY" min="-100" max="100" value="10" oninput="updateOffsets()">
+            <span class="val" id="sleepYVal">10</span>
+        </div>
+        <div class="debug-row">
+            <label>睡觉缩放</label>
+            <input type="range" id="sleepScale" min="50" max="150" value="100" oninput="updateOffsets()">
+            <span class="val" id="sleepScaleVal">100%</span>
+        </div>
+        <div class="debug-row">
+            <label>睡醒 Y</label>
+            <input type="range" id="wakeupY" min="-100" max="100" value="10" oninput="updateOffsets()">
+            <span class="val" id="wakeupYVal">10</span>
+        </div>
+        <div class="debug-row">
+            <label>睡醒缩放</label>
+            <input type="range" id="wakeupScale" min="50" max="150" value="100" oninput="updateOffsets()">
+            <span class="val" id="wakeupScaleVal">100%</span>
+        </div>
+        <div class="debug-row">
+            <label>走路 Y</label>
+            <input type="range" id="walkY" min="-100" max="100" value="10" oninput="updateOffsets()">
+            <span class="val" id="walkYVal">10</span>
+        </div>
+        <div class="debug-row">
+            <label>走路缩放</label>
+            <input type="range" id="walkScale" min="50" max="150" value="100" oninput="updateOffsets()">
+            <span class="val" id="walkScaleVal">100%</span>
+        </div>
+        <div class="debug-row" style="margin-bottom:0;">
+            <button onclick="copyConfig()" style="background:var(--primary);color:#fff;border:none;border-radius:6px;padding:6px 16px;cursor:pointer;font-size:13px;">复制配置</button>
+            <span class="val" id="configOutput" style="min-width:auto;flex:1;text-align:left;color:#888;">点击复制后粘贴给我</span>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+    <h2 class="section-title">为什么选择 PetDesk</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">&#x1F43E;</div>
+            <h3>真实宠物动画</h3>
+            <p>默认赠送 3 只免费宠物，走路、睡觉、醒来，每个动作都自然可爱</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#x1F31F;</div>
+            <h3>智能互动</h3>
+            <p>点击宠物可以互动，它会醒来看着你，再点击它又回去睡觉</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#x1F3A8;</div>
+            <h3>自定义专属宠物</h3>
+            <p>上传你的宠物照片，AI 自动生成同款桌面宠物，毛色、花纹完美还原</p>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing & Purchase -->
+<section class="pricing" id="pricing">
+    <h2 class="section-title">选择适合你的套餐</h2>
+    <p class="section-desc">一次付费，永久使用，支付后立即收到激活码</p>
+    <div class="pricing-grid">
+        <!-- 单只版 -->
+        <div class="price-card">
+            <div class="price-name">&#x1F431; 单只版</div>
+            <div class="price-amount">&#xFFE5;29.9</div>
+            <p class="price-desc">可生成 1 只专属宠物</p>
+            <ul class="price-features">
+                <li><span class="check">&#10003;</span> 3 只默认宠物免费用</li>
+                <li><span class="check">&#10003;</span> AI 生成 1 只专属宠物</li>
+                <li><span class="check">&#10003;</span> 永久使用，无订阅</li>
+            </ul>
+            <button class="price-buy-btn" onclick="buyNow('price_1TZT9wPvVxjPgtZeKpW0qp8K', this)">立即购买</button>
+        </div>
+        <!-- 双只版 -->
+        <div class="price-card popular">
+            <div class="price-badge">推荐</div>
+            <div class="price-name">&#x1F431;&#x1F436; 双只版</div>
+            <div class="price-amount">&#xFFE5;49.9</div>
+            <p class="price-desc">可生成 2 只专属宠物</p>
+            <ul class="price-features">
+                <li><span class="check">&#10003;</span> 3 只默认宠物免费用</li>
+                <li><span class="check">&#10003;</span> AI 生成 2 只专属宠物</li>
+                <li><span class="check">&#10003;</span> 永久使用，无订阅</li>
+            </ul>
+            <button class="price-buy-btn" onclick="buyNow('price_1TZT9tPvVxjPgtZerEbKjvQ9', this)">立即购买</button>
+        </div>
+        <!-- 三只版 -->
+        <div class="price-card">
+            <div class="price-name">&#x1F431;&#x1F436;&#x1F431; 三只版</div>
+            <div class="price-amount">&#xFFE5;59.9</div>
+            <p class="price-desc">可生成 3 只专属宠物</p>
+            <ul class="price-features">
+                <li><span class="check">&#10003;</span> 3 只默认宠物免费用</li>
+                <li><span class="check">&#10003;</span> AI 生成 3 只专属宠物</li>
+                <li><span class="check">&#10003;</span> 永久使用，无订阅</li>
+            </ul>
+            <button class="price-buy-btn" onclick="buyNow('price_1TZT9wPvVxjPgtZel58u3rdC', this)">立即购买</button>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+    <h2 class="section-title">常见问题</h2>
+
+    <div class="faq-item">
+        <div class="faq-q">免费版和付费版有什么区别？</div>
+        <div class="faq-a">免费版提供 3 只默认宠物（猫和狗），可以在桌面上自由行走。付费版可以上传自己宠物的照片，AI 生成同款专属桌面宠物。</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">如何安装？</div>
+        <div class="faq-a">下载 DMG 文件后双击打开，将 PetDesk 拖入「应用程序」文件夹。<strong style="color:#e74c3c;">必须先拖到 Applications，不能直接从 DMG 运行！</strong><br><br>首次打开如果提示"无法验证开发者"，打开终端执行：<br><code style="background:#f0f0f0;padding:4px 8px;border-radius:4px;font-size:13px;">xattr -cr /Applications/PetDesk.app</code></div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">支持什么系统？</div>
+        <div class="faq-a">目前仅支持 macOS 13.0 (Ventura) 及以上版本。Windows 版本正在规划中。</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">生成自定义宠物需要多久？</div>
+        <div class="faq-a">通常需要 2-3 分钟。上传 1-5 张宠物照片，AI 会自动生成走路和睡觉两段动画。</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">可以退款吗？</div>
+        <div class="faq-a">如果遇到技术问题无法使用，可以联系我们全额退款。</div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2026 PetDesk. All rights reserved.</p>
+</footer>
+
+<script>
+    // FAQ toggle
+    document.querySelectorAll('.faq-q').forEach(q => {
+        q.addEventListener('click', () => {
+            q.parentElement.classList.toggle('open');
+        });
+    });
+
+    // Smooth scroll
+
+    // Edit mode
+    let editMode = false;
+
+    function toggleEdit() {
+        editMode = !editMode;
+        document.body.classList.toggle('edit-mode', editMode);
+        document.getElementById('editBar').classList.toggle('show', editMode);
+
+        // Toggle contenteditable on all text elements
+        const textElements = document.querySelectorAll(
+            'h1, h2, h3, p, li, .faq-q, .faq-a, .hero-badge, .price-badge, .price-amount, .price-desc, .nav-cta, .section-title, .section-desc, .download-btn, .system-req'
+        );
+        textElements.forEach(el => {
+            if (editMode) {
+                el.setAttribute('contenteditable', 'true');
+            } else {
+                el.removeAttribute('contenteditable');
+            }
+        });
+    }
+
+    function saveEdit() {
+        // Clone the document and clean up edit artifacts
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        clone.querySelector('.edit-bar')?.remove();
+        clone.querySelector('#editToggle')?.remove();
+        clone.querySelector('body')?.classList.remove('edit-mode');
+
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // Cat Demo: WebP image sequence (sleep → wakeup → walk → loop)
+    const catPhases = [
+        { key: 'sleep',   src: 'videos/perry_sleep.webp',   duration: 5000 },
+        { key: 'wakeup',  src: 'videos/perry_wakeup.webp',  duration: 5000 },
+        { key: 'walk',    src: 'videos/perry_walk.webp',    duration: 5000 }
+    ];
+
+    const offsets = { sleep: {y:10, scale:100}, wakeup: {y:10, scale:100}, walk: {y:10, scale:100} };
+    let currentPhaseIdx = 0;
+    const catEl = document.getElementById('catVideo');
+
+    // Pre-load all WebP images
+    const preloaded = catPhases.map(p => {
+        const img = new Image();
+        img.src = p.src;
+        return img;
+    });
+
+    function applyOffset() {
+        const key = catPhases[currentPhaseIdx].key;
+        const o = offsets[key];
+        catEl.style.bottom = (10 + o.y) + 'px';
+        catEl.style.height = (180 * o.scale / 100) + 'px';
+    }
+
+    function playPhase(index) {
+        currentPhaseIdx = index;
+        catEl.src = catPhases[index].src;
+        applyOffset();
+        // Auto-advance after duration
+        setTimeout(() => {
+            const next = (index + 1) % catPhases.length;
+            playPhase(next);
+        }, catPhases[index].duration);
+    }
+
+    function updateOffsets() {
+        ['sleep','wakeup','walk'].forEach(k => {
+            offsets[k].y = parseInt(document.getElementById(k + 'Y').value);
+            offsets[k].scale = parseInt(document.getElementById(k + 'Scale').value);
+            document.getElementById(k + 'YVal').textContent = offsets[k].y;
+            document.getElementById(k + 'ScaleVal').textContent = offsets[k].scale + '%';
+        });
+        applyOffset();
+    }
+
+    function copyConfig() {
+        const text = JSON.stringify(offsets);
+        navigator.clipboard.writeText(text).then(() => {
+            document.getElementById('configOutput').textContent = '已复制: ' + text;
+        });
+    }
+
+    // Start immediately
+    playPhase(0);
+
+    // Stripe Checkout
+    async function buyNow(priceId, btn) {
+      btn.disabled = true;
+      btn.textContent = '跳转中...';
+      try {
+        console.log('Creating checkout session for:', priceId);
+        const resp = await fetch('/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priceId })
+        });
+        console.log('Response status:', resp.status);
+        const data = await resp.json();
+        console.log('Response data:', data);
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          alert('支付创建失败: ' + (data.error || '未知错误'));
+          btn.disabled = false;
+          btn.textContent = '立即购买';
+        }
+      } catch (e) {
+        console.error('Error:', e);
+        alert('网络错误: ' + e.message);
+        btn.disabled = false;
+        btn.textContent = '立即购买';
+      }
+    }
+</script>
+
+</body>
+</html>
