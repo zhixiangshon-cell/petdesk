@@ -1136,7 +1136,7 @@
       btn.textContent = '跳转中...';
       try {
         console.log('Creating checkout session for:', priceId);
-        const resp = await fetch('http://101.42.2.33/create-checkout-session', {
+        const resp = await fetch('https://101.42.2.33/create-checkout-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ priceId })
